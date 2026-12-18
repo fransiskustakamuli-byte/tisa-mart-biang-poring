@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>TISA MART BIANG PORING</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7f3;color:#222}
+header{background:#14532d;color:white;padding:20px 16px}
+header h2{margin:0;font-size:23px}
+header p{margin:7px 0 0;color:#e5e7eb;font-size:13px}
+.search{padding:15px}
+.search input{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:15px}
+h3{padding:0 15px;color:#14532d}
+.categories{display:flex;gap:9px;padding:0 15px;overflow-x:auto}
+.categories button{border:0;background:#e5eee5;color:#14532d;padding:11px 14px;border-radius:20px;white-space:nowrap}
+.categories button.active{background:#14532d;color:white}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:15px}
+.card{background:white;border-radius:13px;overflow:hidden;box-shadow:0 2px 8px #0001}
+.card img{width:100%;height:125px;object-fit:cover;background:#e5e7eb}
+.card .info{padding:11px}
+.card h4{margin:0 0 8px;font-size:14px}
+.price{font-size:12px;color:#777;margin-bottom:10px}
+.card button,.checkout{width:100%;border:0;background:#14532d;color:white;padding:11px;border-radius:8px;font-weight:bold}
+.cart{background:white;margin:15px;padding:16px;border-radius:13px}
+.cart h3{padding:0;margin:0 0 12px}
+.cart p{font-size:14px}
+footer{text-align:center;padding:25px;background:#14532d;color:white;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🌿 TISA MART</h2>
+<p>BIANG PORING • Belanja mudah, dekat, terpercaya</p>
+</header>
+
+<div class="search">
+<input id="search" placeholder="🔍 Cari produk..." oninput="renderProducts()">
+</div>
+
+<h3>Kategori Produk</h3>
+<div class="categories">
+<button class="active" onclick="filter('Semua',this)">Semua</button>
+<button onclick="filter('Bibit Sawit',this)">🌴 Bibit Sawit</button>
+<button onclick="filter('Makanan',this)">🍜 Makanan</button>
+<button onclick="filter('Token PLN',this)">⚡ Token PLN</button>
+<button onclick="filter('Ikan Lele',this)">🐟 Ikan Lele</button>
+</div>
+
+<h3>Produk Pilihan</h3>
+<div class="products" id="products"></div>
+
+<div class="cart" id="cart">
+<h3>🛒 Keranjang Belanja</h3>
+<div id="cartItems">Belum ada produk.</div>
+<p id="count">Total produk: 0</p>
+<button class="checkout" onclick="checkout()">LANJUTKAN PESANAN</button>
+</div>
+
+<footer>
+<strong>TISA MART BIANG PORING</strong>
+<p>Dusun Biang Poring, Kecamatan Nanga Taman</p>
+<p>© 2026 TISA MART</p>
+</footer>
+
+<script>
+const products=[
+{name:"Bibit Sawit Asli PPKS",cat:"Bibit Sawit",img:"https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=500"},
+{name:"Paket Bibit Sawit",cat:"Bibit Sawit",img:"https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=500"},
+{name:"Aneka Makanan",cat:"Makanan",img:"https://images.unsplash.com/photo-1547592180-85f173990554?w=500"},
+{name:"Camilan Rumahan",cat:"Makanan",img:"https://images.unsplash.com/photo-1621939514649-280e2aa2f3ce?w=500"},
+{name:"Token Listrik PLN",cat:"Token PLN",img:"https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=500"},
+{name:"Ikan Lele Segar",cat:"Ikan Lele",img:"https://images.unsplash.com/photo-1535399831218-d5bd36d1a6b3?w=500"}
+];
+
+let selected="Semua";
+let cart=[];
+
+function renderProducts(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=products.filter(p=>
+(selected==="Semua"||p.cat===selected)&&p.name.toLowerCase().includes(q)
+);
+document.getElementById("products").innerHTML=list.map((p)=>{
+let index=products.indexOf(p);
+return `<div class="card">
+<img src="${p.img}" alt="${p.name}">
+<div class="info">
+<h4>${p.name}</h4>
+<div class="price">Harga dikonfirmasi penjual</div>
+<button onclick="addCart(${index})">+ Keranjang</button>
+</div></div>`;
+}).join("");
+}
+
+function filter(cat,btn){
+selected=cat;
+document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+renderProducts();
+}
+
+function addCart(index){
+cart.push(products[index]);
+renderCart();
+}
+
+function renderCart(){
+let box=document.getElementById("cartItems");
+box.innerHTML=cart.length?cart.map((p,i)=>
+`<p>${i+1}. ${p.name} <button onclick="removeCart(${i})">Hapus</button></p>`
+).join(""):"Belum ada produk.";
+document.getElementById("count").textContent="Total produk: "+cart.length;
+}
+
+function removeCart(i){
+cart.splice(i,1);
+renderCart();
+}
+
+function checkout(){
+if(!cart.length){
+alert("Keranjang masih kosong!");
+return;
+}
+let order=cart.map(p=>"- "+p.name).join("\n");
+alert("Daftar pesanan:\n"+order+"\n\nHarga dan pengiriman akan dikonfirmasi penjual.");
+}
+
+renderProducts();
+</script>
+</body>
+</html>
